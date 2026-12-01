@@ -102,7 +102,9 @@ window.DataSources = (function () {
       const ts = result.timestamp;
       const q = result.indicators.quote[0];
       const meta = result.meta || {};
-      if (expectedInterval && meta.dataGranularity && meta.dataGranularity !== expectedInterval) {
+      const granularityMatches = meta.dataGranularity === expectedInterval ||
+        (expectedInterval === "60m" && meta.dataGranularity === "1h");
+      if (expectedInterval && meta.dataGranularity && !granularityMatches) {
         throw new Error(`Yahoo returned ${meta.dataGranularity} data for a ${expectedInterval} request`);
       }
       const out = [];
