@@ -65,7 +65,7 @@ window.DataSources = (function () {
     // to show, smallest bucket that comfortably covers it (with headroom
     // for holidays/gaps) wins — see the bar-count feature for why.
     _rangeBuckets: {
-      M: [[12, "1y"], [24, "2y"], [60, "5y"], [120, "10y"], [Infinity, "max"]],
+      M: [[12, "1y"], [24, "2y"], [60, "5y"], [120, "10y"], [Infinity, "20y"]],
       W: [[52, "1y"], [104, "2y"], [260, "5y"], [520, "10y"], [Infinity, "max"]],
       D: [[63, "3mo"], [126, "6mo"], [252, "1y"], [504, "2y"], [1260, "5y"], [Infinity, "10y"]],
       H: [[31, "5d"], [131, "1mo"], [394, "3mo"], [788, "6mo"], [Infinity, "730d"]]
@@ -96,12 +96,15 @@ window.DataSources = (function () {
         `?interval=${interval}&range=${range}&includePrePost=false`;
     },
 
-    parseCandles(json) {
+    parseCandles(json, expectedInterval) {
       const result = json && json.chart && json.chart.result && json.chart.result[0];
       if (!result || !result.timestamp) return [];
       const ts = result.timestamp;
       const q = result.indicators.quote[0];
       const meta = result.meta || {};
+      if (expectedInterval && meta.dataGranularity && meta.dataGranularity !== expectedInterval) {
+        throw new Error(`Yahoo returned ${meta.dataGranularity} data for a ${expectedInterval} request`);
+      }
       const out = [];
       for (let i = 0; i < ts.length; i++) {
         const close = q.close[i] == null && i === ts.length - 1

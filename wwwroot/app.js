@@ -1826,6 +1826,10 @@ function candleColors() {
      --------------------------------------------------------- */
 
   function loadSymbol(stock) {
+    Object.keys(activeFetches).forEach((tfKey) => {
+      activeFetches[tfKey].controllers.forEach((controller) => controller.abort());
+      delete activeFetches[tfKey];
+    });
     currentStock = stock;
     rememberSelectedSymbol(stock);
     $("#topbarInfo").show();
@@ -1885,8 +1889,9 @@ function candleColors() {
 
       try {
         const json = await promise;
-        if (activeFetches[tfKey] && activeFetches[tfKey].controllers !== controllers) return; // superseded
-        const candles = source.parseCandles(json);
+        if (!currentStock || currentStock.s !== stock.s ||
+            !activeFetches[tfKey] || activeFetches[tfKey].controllers !== controllers) return;
+        const candles = source.parseCandles(json, interval);
         if (!candles.length) {
           lastErr = new Error(extractYahooError(json) || "No candles returned");
           continue;
@@ -1897,7 +1902,8 @@ function candleColors() {
         renderChartData(tfKey);
         return;
       } catch (err) {
-        if (activeFetches[tfKey] && activeFetches[tfKey].controllers !== controllers) return; // superseded, ignore
+        if (!currentStock || currentStock.s !== stock.s ||
+            !activeFetches[tfKey] || activeFetches[tfKey].controllers !== controllers) return;
         if (err && err.name === "AbortError") return; // cancelled on purpose, not a real failure
         lastErr = err;
       }
