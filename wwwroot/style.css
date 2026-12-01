@@ -1526,7 +1526,7 @@ kbd{
 .chart-config-bars-col{ width:17%; }
 .chart-config-check-col{ width:10%; }
 .chart-config-macd-col{ width:14%; }
-.chart-config-period-col{ width:20%; }
+.chart-config-supertrend-col{ width:30%; }
 .chart-config-table th,.chart-config-table td{
   padding:4px 2px;
   text-align:center;
@@ -1554,6 +1554,28 @@ kbd{
 }
 .chart-config-toggle{
   margin:0;
+}
+.chart-config-supertrend-control{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:max-content;
+  max-width:100%;
+  margin:0 auto;
+  padding:2px 4px;
+  border:1px solid var(--border);
+  border-radius:5px;
+  background:var(--panel);
+}
+.chart-config-supertrend-caption{
+  color:var(--text-faint);
+  font:700 8px/1 var(--font-ui);
+  letter-spacing:.03em;
+}
+.chart-config-supertrend-control .settings-input{
+  max-width:38px;
+  text-align:center;
 }
 .chart-config-table input[type="checkbox"]{
   width:13px;
